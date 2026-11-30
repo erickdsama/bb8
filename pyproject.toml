@@ -16,7 +16,7 @@ description = "BB-8 de 30 cm controlado por un agente LLM (Claude) vía MCP"
 requires-python = ">=3.11"
 
 [tool.setuptools]
-packages = ["bb8", "calibrar", "bb8_mcp", "voz", "head", "energia", "dummy"]
+packages = ["bb8", "calibrar", "bb8_mcp", "voz", "head", "energia", "dummy", "bb8_rl"]
 
 [tool.setuptools.package-dir]
 bb8 = "partes/3-base-andando/bb8"
@@ -26,6 +26,7 @@ voz = "partes/4-agente-movimiento/voz"
 head = "partes/5-cabeza/head"
 energia = "partes/6-esfera-baterias/energia"
 dummy = "simulador/dummy"
+bb8_rl = "rl/bb8_rl"
 
 [tool.setuptools.package-data]
 dummy = ["*.html"]   # visor 2D del simulador
