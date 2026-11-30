@@ -1,0 +1,10 @@
+# RL training on the PC only (never on the Pi). Python 3.11+
+#   uv pip install -r rl/requirements.txt
+# For the RTX 3060 install the CUDA build of torch from pytorch.org first; PPO with
+# a 64×64 net is CPU-bound anyway, the GPU matters for MuJoCo Playground / Isaac Lab.
+mujoco>=3.2
+gymnasium>=1.0
+stable-baselines3>=2.3
+torch>=2.3
+numpy>=1.26
+pytest>=8
