@@ -13,7 +13,7 @@ The file holds everything the Pi needs to turn its 15 observations into `M left 
 
     x = clip((obs - obs_mean) / obs_std, ±obs_clip)
     for each layer: x = act(w · x + b)          # w is [out][in]
-    M = round(clip(x, −1, 1) · action_scale)
+    M = round(clip(x, −1, 1) · action_scale); |M| < m_deadband → 0
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .env import CONTROL_DT
+from .env import CONTROL_DT, M_DEADBAND
 
 OBS_NAMES = ["grav_x", "grav_y", "grav_z", "gyro_x", "gyro_y", "gyro_z", "wheel_v_left", "wheel_v_right",
              "battery", "cmd_v", "cmd_w", "last_left", "last_right", "prev_left", "prev_right"]
@@ -49,6 +49,7 @@ def export(folder: Path) -> dict:
         "obs_clip": float(runner.clip),
         "layers": layers,
         "action_scale": 255,
+        "m_deadband": M_DEADBAND,
         "control_dt": CONTROL_DT,
     }
 

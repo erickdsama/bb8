@@ -24,6 +24,14 @@ from .drive import Firmware, MotorParams
 from .model import ModelSpec, load, shell_inertia
 
 CONTROL_DT = 0.050  # bb8-body motion loop
+M_DEADBAND = 15     # |M| below this is sent as 0 (the firmware's brake), so "stop" is reachable
+
+
+def to_m(a: np.ndarray) -> tuple[int, int]:
+    """Policy action in [-1, 1] → the two integers of `M left right`. bb8-body must do the same."""
+    m = np.round(np.clip(a, -1, 1) * 255).astype(int)
+    m[np.abs(m) < M_DEADBAND] = 0
+    return int(m[0]), int(m[1])
 
 
 @dataclass
@@ -198,7 +206,7 @@ class BB8Env(gym.Env):
 
     def step(self, action):
         a = np.clip(np.asarray(action, dtype=float), -1, 1)
-        self.fw.command(int(round(a[0] * 255)), int(round(a[1] * 255)))
+        self.fw.command(*to_m(a))
         d, m = self.data, self.model
         push = None
         if self.cfg.randomize and self.np_random.random() < self.cfg.push_prob:

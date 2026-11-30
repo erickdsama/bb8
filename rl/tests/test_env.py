@@ -69,3 +69,21 @@ def test_randomized_episodes_are_stable():
         for _ in range(40):
             obs, r, term, trunc, _ = env.step(env.action_space.sample() * 0.3)
             assert np.all(np.isfinite(obs)) and math.isfinite(r)
+
+
+def test_export_matches_policy(tmp_path):
+    pytest.importorskip("stable_baselines3")
+    from stable_baselines3 import PPO
+    from stable_baselines3.common.vec_env import DummyVecEnv, VecNormalize
+
+    from bb8_rl.evaluate import PolicyRunner
+    from bb8_rl.export import export, forward
+
+    venv = VecNormalize(DummyVecEnv([lambda: BB8Env()]))
+    venv.obs_rms.mean[:] = np.linspace(-1, 1, BB8Env.OBS_SIZE)
+    venv.obs_rms.var[:] = np.linspace(0.5, 2, BB8Env.OBS_SIZE)
+    PPO("MlpPolicy", venv, policy_kwargs={"net_arch": [64, 64]}, device="cpu").save(tmp_path / "policy.zip")
+    venv.save(str(tmp_path / "vecnormalize.pkl"))
+    runner, net = PolicyRunner(tmp_path), export(tmp_path)
+    obs = np.random.default_rng(0).normal(size=BB8Env.OBS_SIZE).astype(np.float32)
+    np.testing.assert_allclose(forward(net, obs), np.clip(runner(obs), -1, 1), atol=1e-5)
